@@ -8,3 +8,4 @@ dist/
 .impeccable/critique/snapshots/
 .impeccable/live/sessions/
 .impeccable/config.local.json
+plan.md

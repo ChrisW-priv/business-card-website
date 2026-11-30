@@ -15,11 +15,14 @@
         devShells.default = pkgs.mkShell {
           packages = [
             pkgs.nodejs_24
+            pkgs.biome
+            pkgs.pre-commit
           ];
+          BIOME_BINARY = "${pkgs.biome}/bin/biome";
 
           shellHook = ''
             echo "Node $(node -v) / npm $(npm -v)"
-            echo "Run 'npm install' (first time) then 'npm run dev'."
+            npm install --no-fund --no-audit --loglevel=error
             # nix develop starts bash; hand off to zsh for interactive sessions
             if [[ $- == *i* ]] && [ -z "$IN_NIX_ZSH" ] && command -v zsh >/dev/null; then
               export IN_NIX_ZSH=1
