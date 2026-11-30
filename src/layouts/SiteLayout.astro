@@ -1,33 +1,74 @@
 ---
-import { copy, locales, pathFor, type Language, type Page } from '../i18n';
-import LanguagePicker from '../components/LanguagePicker.astro';
-import ExternalLinkIcon from '../components/ExternalLinkIcon.astro';
-interface Props { lang: Language; title: string; description: string; page?: Page; }
-const { lang, title, description, page = 'home' } = Astro.props;
-const t = copy[lang];
-const homePath = pathFor(lang, 'home');
+import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
+import ExternalLinkIcon from "../components/ExternalLinkIcon.astro";
+import LanguagePicker from "../components/LanguagePicker.astro";
+import { asLocale, i18n, locales } from "../i18n";
+
+interface Props {
+	title: string;
+	description: string;
+	path?: "" | "blog" | "cv";
+}
+const { title, description, path = "" } = Astro.props;
+const locale = asLocale(Astro.currentLocale);
+const t = i18n(locale, {
+	en: {
+		skip: "Skip to content",
+		socials: "Contact and social profiles",
+		portrait: "Cartoon portrait of Krzysztof Watras",
+		home: "Krzysztof Watras, home",
+		location: "Warsaw, Poland",
+		elsewhere: "See also",
+		externalSite: "Diagramik",
+		blog: "Blog",
+		sectionNav: "On this page",
+		whoami: "Who I am",
+		contactNav: "Get in touch",
+		menu: "Menu",
+	},
+	pl: {
+		skip: "Przejdź do treści",
+		socials: "Kontakt i profile społecznościowe",
+		portrait: "Ilustrowany portret Krzysztofa Watrasa",
+		home: "Krzysztof Watras, strona główna",
+		location: "Warszawa, Polska",
+		elsewhere: "Zobacz też",
+		externalSite: "Diagramik",
+		blog: "Blog",
+		sectionNav: "Na tej stronie",
+		whoami: "O mnie",
+		contactNav: "Kontakt",
+		menu: "Menu",
+	},
+});
+const homePath = getRelativeLocaleUrl(locale);
 const socials = [
-  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/krzysztof-watras/', icon: 'linkedin' },
-  { label: 'GitHub', href: 'https://github.com/ChrisW-priv', icon: 'github' },
+	{
+		label: "LinkedIn",
+		href: "https://www.linkedin.com/in/krzysztof-watras/",
+		icon: "linkedin",
+	},
+	{ label: "GitHub", href: "https://github.com/ChrisW-priv", icon: "github" },
 ];
 const navigation = [
-  { label: t.whoami, href: `${homePath}#whoami` },
-  { label: t.contactNav, href: `${homePath}#contact` },
+	{ label: t.whoami, href: `${homePath}#whoami` },
+	{ label: t.contactNav, href: `${homePath}#contact` },
 ];
 ---
 <!doctype html>
-<html lang={lang}>
+<html lang={locale}>
   <head>
     <meta charset="UTF-8" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#f6f3ed" />
     <meta name="description" content={description} />
     <title>{title}</title>
-    <link rel="alternate" hreflang="x-default" href={`https://krzysztofwatras.pl${{ home: '/', blog: '/blog/', cv: '/cv/' }[page]}`} />
-    {locales.map(locale => <link rel="alternate" hreflang={locale.code} href={`https://krzysztofwatras.pl${pathFor(locale.code, page)}`} />)}
+    <link rel="alternate" hreflang="x-default" href={new URL(path ? `/${path}/` : '/', Astro.site).href} />
+    {locales.map(code => <link rel="alternate" hreflang={code} href={getAbsoluteLocaleUrl(code, path)} />)}
     <link rel="preload" href="/fonts/ibm-plex-sans.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <script is:inline define:vars={{ supportedLocales: locales.map(locale => ({ code: locale.code, prefix: locale.prefix })) }}>
+    <script is:inline define:vars={{ supportedLocales: locales.map(code => ({ code, prefix: `/${code}` })) }}>
       try {
         const saved = localStorage.getItem('site-language');
         const preferred = (navigator.languages?.[0] || navigator.language || '').toLowerCase().split('-')[0];
@@ -50,7 +91,12 @@ const navigation = [
             <a class="profile-name" href={homePath}>Krzysztof<br class="desktop-break" /> Watras</a>
             <p class="profile-location">{t.location}</p>
           </div>
+          <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar-panel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path class="bars" d="M4 7h16M4 12h16M4 17h16" /><path class="cross" d="m6 6 12 12M18 6 6 18" /></svg>
+            <span>{t.menu}</span>
+          </button>
         </div>
+        <div class="sidebar-panel" id="sidebar-panel">
         <div class="socials" aria-label={t.socials}>
           {socials.map(({ label, href, icon }) => (
             <a class="social-link" href={href} aria-label={label} title={label} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}>
@@ -64,9 +110,10 @@ const navigation = [
         <nav class="elsewhere" aria-label={t.elsewhere}>
           <span class="nav-heading">{t.elsewhere}</span>
           <a href="https://diagramik.com" target="_blank" rel="noopener noreferrer">{t.externalSite}<ExternalLinkIcon /></a>
-          <a href={pathFor(lang, 'blog')}>{t.blog}</a>
+          <a href={getRelativeLocaleUrl(locale, 'blog')}>{t.blog}</a>
         </nav>
-        <div class="sidebar-bottom"><LanguagePicker lang={lang} page={page} placement="up" /></div>
+        <div class="sidebar-bottom"><LanguagePicker path={path} placement="up" /></div>
+        </div>
       </aside>
       <div class="content-column">
         <header class="topbar">
@@ -78,6 +125,14 @@ const navigation = [
       </div>
     </div>
     <script>
+      const sidebar = document.getElementById('profile-sidebar')!;
+      const toggle = sidebar.querySelector<HTMLButtonElement>('.menu-toggle')!;
+      const setOpen = (open: boolean) => {
+        sidebar.toggleAttribute('data-open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+      };
+      toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+      document.addEventListener('keydown', event => { if (event.key === 'Escape') setOpen(false); });
       document.querySelectorAll<HTMLAnchorElement>('[data-language]').forEach(link => {
         link.addEventListener('click', event => {
           event.preventDefault();
@@ -103,8 +158,10 @@ const navigation = [
   .skip-link { position: fixed; z-index: 20; top: -5rem; left: 1rem; padding: .8rem 1rem; background: #8d2934; color: white; }
   .skip-link:focus { top: 1rem; }
   .site-shell { display: grid; grid-template-columns: minmax(270px, 320px) minmax(0, 1fr); min-height: 100vh; }
-  .sidebar { position: sticky; top: 0; display: flex; flex-direction: column; align-self: start; height: 100vh; height: 100dvh; padding: clamp(2rem, 3.4vw, 3.5rem) 2.1rem 2rem; background: #f6f3ed; border-right: 1px solid #e8dfd3; }
+  .sidebar { position: sticky; top: 0; display: flex; flex-direction: column; align-self: start; height: 100vh; padding: clamp(2rem, 3.4vw, 3.5rem) 2.1rem 2rem; background: #f6f3ed; border-right: 1px solid #e8dfd3; }
   .profile { display: flex; flex-direction: column; align-items: flex-start; }
+  .sidebar-panel { display: contents; }
+  .menu-toggle { display: none; }
   .portrait-link { display: block; width: min(100%, 174px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #e8ded6; border: 5px solid #fffdfa; box-shadow: 0 7px 22px #59443316; }
   .portrait { width: 100%; height: 100%; display: block; object-fit: cover; }
   .profile-name { display: inline-block; margin-top: 1.6rem; font-size: 1.55rem; font-weight: 700; line-height: 1.15; letter-spacing: -.025em; text-decoration: none; }
@@ -129,6 +186,7 @@ const navigation = [
   .section-nav::-webkit-scrollbar { display: none; }
   .section-nav a { display: inline-flex; align-items: center; min-height: 52px; font-size: .88rem; font-weight: 600; text-decoration: none; }
   .section-nav a:hover { color: #8d2934; }
+  @supports (height: 100dvh) { .sidebar { height: 100dvh; } }
   @media (min-width: 761px) and (max-width: 1100px) {
     .site-shell { display: block; }
     .sidebar { position: relative; z-index: 6; display: grid; grid-template-columns: minmax(0, 1fr) 320px; column-gap: 2rem; height: auto; padding: 1.3rem clamp(2rem, 5vw, 4rem) .9rem; border-right: 0; border-bottom: 1px solid #e8dfd3; }
@@ -145,19 +203,26 @@ const navigation = [
   }
   @media (max-width: 760px) {
     .site-shell { display: block; }
-    .sidebar { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .35rem; height: auto; padding: 1.4rem 1.3rem 0; border-right: 0; border-bottom: 0; }
-    .profile { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 1.15rem; }
-    .portrait-link { width: 76px; flex: 0 0 76px; border-width: 3px; }
-    .profile-name { margin: 0; font-size: 1.2rem; }
+    .sidebar { position: relative; display: block; height: auto; padding: .85rem 1.3rem; border-right: 0; border-bottom: 0; }
+    .profile { flex-direction: row; align-items: center; gap: .9rem; }
+    .portrait-link { width: 52px; flex: 0 0 52px; border-width: 2px; box-shadow: none; }
+    .profile-details { min-width: 0; }
+    .profile-name { margin: 0; font-size: 1.1rem; }
     .desktop-break { display: none; }
-    .profile-location { margin-top: .25rem; font-size: .76rem; }
-    .socials { grid-column: 1 / -1; width: 100%; margin-top: 1.2rem; gap: .45rem; }
+    .profile-location { margin-top: .15rem; font-size: .74rem; }
+    .menu-toggle { display: inline-flex; align-items: center; gap: .5rem; margin-left: auto; min-height: 44px; padding: 0 .85rem; border: 1px solid #d8caba; border-radius: 6px; background: #fffdfa; color: #493536; font: 600 .85rem 'IBM Plex Sans', sans-serif; cursor: pointer; }
+    .menu-toggle:hover, .menu-toggle[aria-expanded='true'] { border-color: #b79255; color: #8d2934; }
+    .menu-toggle svg { width: 18px; height: 18px; }
+    .menu-toggle .cross, .menu-toggle[aria-expanded='true'] .bars { display: none; }
+    .menu-toggle[aria-expanded='true'] .cross { display: inline; }
+    .sidebar-panel { display: flex; flex-direction: column; padding-top: 1.1rem; }
+    .js .sidebar:not([data-open]) .sidebar-panel { display: none; }
+    .socials { margin-top: 0; gap: .45rem; }
     .social-link { min-height: 46px; flex-direction: row; gap: .4rem; }
     .social-link > svg { width: 17px; height: 17px; }
-    .elsewhere { grid-column: 1; flex-direction: row; gap: .55rem; align-self: center; margin-top: .6rem; }
-    .elsewhere .nav-heading { display: none; }
-    .elsewhere a, .elsewhere a:last-child { min-height: 44px; border: 0; font-size: .77rem; }
-    .sidebar-bottom { grid-column: 2; align-self: center; width: 134px; margin-top: .6rem; padding: 0; }
+    .elsewhere { margin-top: 1rem; }
+    .elsewhere a, .elsewhere a:last-child { min-height: 48px; font-size: .95rem; }
+    .sidebar-bottom { margin-top: 0; padding-top: 1rem; width: 100%; }
     .topbar { position: relative; min-height: 48px; padding: 0 1.3rem; }
     .section-nav { gap: 1.4rem; }
     .section-nav a { min-height: 48px; font-size: .84rem; }

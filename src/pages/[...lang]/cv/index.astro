@@ -1,0 +1,7 @@
+---
+import CvPage from "../../../components/CvPage.astro";
+import { locales } from "../../../i18n";
+export const getStaticPaths = () =>
+	locales.map((lang) => ({ params: { lang } }));
+---
+<CvPage />

@@ -1,0 +1,1 @@
+Z natury jestem ciekawy świata i tego, jak działa. Uwielbiam rozkręcać rzeczy na części, majsterkować i uczyć się czegoś nowego. Przez lata byłem pochłonięty pracą, a teraz rozglądam się, za czymś innym. W pracy znają mnie z tego że dowożę, a przyjaciele z suchego poczucia humoru. Poza pracą, zacząłem biegać i wciągnąłem się w teorię treningu.

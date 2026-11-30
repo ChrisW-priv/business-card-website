@@ -1,0 +1,1 @@
+I’m naturally curious about the world and how it works. I love taking things apart, tinkering, learning something new. I spent years heads-down in work, and now I’m looking at what else is out there. Colleagues know me for getting things done, friends for my dry humor. Away from the screen, I’ve started running, and I’m getting a bit too interested in the science of exercise.

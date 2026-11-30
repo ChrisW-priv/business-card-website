@@ -1,0 +1,8 @@
+---
+import BlogPage from "../../../components/BlogPage.astro";
+import { locales } from "../../../i18n";
+// `lang: undefined` also emits the unprefixed route (English, with language detection in SiteLayout).
+export const getStaticPaths = () =>
+	[undefined, ...locales].map((lang) => ({ params: { lang } }));
+---
+<BlogPage />

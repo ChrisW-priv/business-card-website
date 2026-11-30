@@ -1,18 +1,27 @@
 ---
-import { copy, locales, pathFor, type Language, type Page } from '../i18n';
-const { lang, page, placement = 'up' } = Astro.props as { lang: Language; page: Page; placement?: 'up' | 'down' };
-const current = locales.find(locale => locale.code === lang)!;
-const t = copy[lang];
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { asLocale, i18n, type Locale, locales } from "../i18n";
+
+const { path = "", placement = "up" } = Astro.props as {
+	path?: string;
+	placement?: "up" | "down";
+};
+const locale = asLocale(Astro.currentLocale);
+const nativeNames: Record<Locale, string> = { en: "English", pl: "Polski" };
+const t = i18n(locale, {
+	en: { languageLabel: "Language" },
+	pl: { languageLabel: "Język" },
+});
 ---
 <details class:list={['language-picker', placement]}>
-  <summary aria-label={`${t.languageLabel}: ${current.nativeName}`}>
+  <summary aria-label={`${t.languageLabel}: ${nativeNames[locale]}`}>
     <svg class="globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c-3 2.5-4.5 5.5-4.5 9s1.5 6.5 4.5 9c3-2.5 4.5-5.5 4.5-9S15 5.5 12 3Z"/></svg>
     <span class="picker-label">{t.languageLabel}</span>
-    <span class="picker-current">{current.nativeName}</span>
+    <span class="picker-current">{nativeNames[locale]}</span>
     <svg class="chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
   </summary>
   <ul aria-label={t.languageLabel}>
-    {locales.map(locale => <li><a href={pathFor(locale.code, page)} data-language={locale.code} lang={locale.code} aria-current={locale.code === lang ? 'page' : undefined}><span>{locale.nativeName}</span><span class="language-code">{locale.code.toUpperCase()}</span></a></li>)}
+    {locales.map(code => <li><a href={getRelativeLocaleUrl(code, path)} data-language={code} lang={code} aria-current={code === locale ? 'page' : undefined}><span>{nativeNames[code]}</span><span class="language-code">{code.toUpperCase()}</span></a></li>)}
   </ul>
 </details>
 
@@ -38,9 +47,7 @@ const t = copy[lang];
     .up ul { top: calc(100% + .5rem); bottom: auto; right: 0; left: auto; }
   }
   @media (max-width: 760px) {
-    summary { gap: .4rem; padding: 0 .55rem; }
-    .picker-label { display: none; }
-    .up ul { top: calc(100% + .5rem); bottom: auto; right: 0; left: auto; }
+    .up ul { top: calc(100% + .5rem); bottom: auto; }
   }
   @media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }
 </style>

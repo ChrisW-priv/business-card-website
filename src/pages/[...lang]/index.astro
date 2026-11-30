@@ -1,0 +1,33 @@
+---
+import TextMe from "../../components/TextMe.astro";
+import Whoami from "../../components/Whoami.astro";
+import { asLocale, i18n, locales } from "../../i18n";
+import SiteLayout from "../../layouts/SiteLayout.astro";
+// `lang: undefined` also emits the unprefixed route (English, with language detection in SiteLayout).
+export const getStaticPaths = () =>
+	[undefined, ...locales].map((lang) => ({ params: { lang } }));
+const t = i18n(asLocale(Astro.currentLocale), {
+	en: {
+		title: "Krzysztof Watras — Backend, Data & AI Systems Engineer",
+		description:
+			"Krzysztof Watras is a backend, data and AI systems engineer based in Warsaw. Explore his work and get in touch.",
+	},
+	pl: {
+		title: "Krzysztof Watras — Inżynier systemów backendowych, danych i AI",
+		description:
+			"Krzysztof Watras tworzy systemy backendowe, rozwiązania danych i produkty AI. Mieszka w Warszawie. Poznaj jego projekty i skontaktuj się z nim.",
+	},
+});
+---
+<SiteLayout title={t.title} description={t.description}>
+  <div class="page-content">
+    <Whoami />
+    <TextMe />
+  </div>
+</SiteLayout>
+
+<style>
+  .page-content { max-width: 1260px; margin: auto; padding: 0 clamp(1.5rem, 6.4vw, 7rem); }
+  @media (max-width: 1050px) { .page-content { padding-inline: clamp(2rem, 5vw, 4rem); } }
+  @media (max-width: 760px) { .page-content { padding: 0 1.5rem; } }
+</style>

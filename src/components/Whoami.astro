@@ -1,0 +1,30 @@
+---
+import { getEntry, render } from "astro:content";
+import { asLocale, i18n } from "../i18n";
+
+const locale = asLocale(Astro.currentLocale);
+const t = i18n(locale, {
+	en: { greeting: "Hi, I’m Chris" },
+	pl: { greeting: "Cześć, tu Krzychu" },
+});
+const bio = await getEntry("bio", locale);
+if (!bio) throw new Error(`Missing src/content/bio/${locale}.md`);
+const { Content: Bio } = await render(bio);
+---
+<section class="intro" id="whoami" aria-labelledby="intro-title">
+  <h1 id="intro-title">{t.greeting}<span class="period">.</span></h1>
+  <div class="intro-body"><Bio /></div>
+</section>
+
+<style>
+  .intro { min-height: calc(100vh - 64px); display: flex; flex-direction: column; justify-content: center; padding: 3.2rem 0 2.8rem; scroll-margin-top: 5rem; }
+  h1 { margin: 0; max-width: 12ch; font-size: clamp(3.35rem, 6.9vw, 6rem); font-weight: 600; line-height: 1.03; letter-spacing: -.038em; text-wrap: balance; }
+  .period { color: #a63843; }
+  .intro-body :global(p) { max-width: 640px; margin: 2rem 0 0; font-size: 1.05rem; line-height: 1.7; color: #5d5350; }
+  @media (max-width: 760px) { .intro { min-height: calc(100vh - 128px); padding: 4.2rem 0 3.4rem; } h1 { font-size: clamp(3.1rem, 11vw, 5rem); } }
+  /* dvh excludes mobile browser chrome; vh above is the fallback for browsers without it. */
+  @supports (height: 100dvh) {
+    .intro { min-height: calc(100dvh - 64px); }
+    @media (max-width: 760px) { .intro { min-height: calc(100dvh - 128px); } }
+  }
+</style>

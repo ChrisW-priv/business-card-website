@@ -9,3 +9,5 @@ dist/
 .impeccable/live/sessions/
 .impeccable/config.local.json
 plan.md
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
