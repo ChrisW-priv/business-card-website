@@ -24,6 +24,7 @@ spacing:
 This records only the shipped temporary page. Its starkness communicates that the site is unfinished; it is not a permanent brand direction for the eventual introduction. No identity beyond the user's specified black-and-white placeholder has been chosen.
 
 **Key Characteristics:**
+
 - Single statement, no supporting UI.
 - Full-viewport, flat ground.
 
@@ -46,12 +47,15 @@ No shadows or dimensional treatments are used.
 ## Components
 
 ### Placeholder statement
+
 A single semantic h1 inside main. There are no controls, navigation, or interactions on this temporary page.
 
 ## Do's and Don'ts
 
 ### Do:
+
 - **Do** replace this provisional visual system when the actual site's purpose and positioning are defined.
 
 ### Don't:
+
 - **Don't** treat this holding page as evidence of a decided permanent identity.

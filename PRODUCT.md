@@ -59,9 +59,13 @@ Distinguishing specifics, from the CV: a five-person team that integrated a ~200
 Source material is in `../CV/`:
 
 - `../CV/src/header.tex`: name, tagline ("Backend, Data & AI Systems Engineer"), short bio, phone (+48 602 706 525), location (Warsaw), LinkedIn (krzysztof-watras), GitHub (ChrisW-priv).
+
 - `../CV/src/experience.tex`: work history and selected projects.
+
 - `../CV/src/skills.tex`: skill summaries and tech stack.
+
 - `../CV/src/education.tex`: B.Sc. in Computer Science, Warsaw University of Technology (2021–2025), thesis on an LLM-powered personal assistant.
+
 - `../CV/src/languages.tex`, `../CV/src/interests.tex`: languages; interests (endurance sports, hiking, strategy games, travel).
 
 - `src/assets/profile-original.png`: user-supplied cartoon portrait, moved from `~/Downloads/profile.png`; the optimized, cropped site image is `public/images/profile.webp`.
