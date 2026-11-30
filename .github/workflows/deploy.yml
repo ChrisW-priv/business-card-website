@@ -4,6 +4,17 @@ on:
   push:
     branches:
       - main
+    # Only deploy when something that ends up in the built site changes.
+    # Docs, lint config and pre-commit changes are skipped.
+    # workflow_dispatch can still force a deploy.
+    paths:
+      - src/**
+      - public/**
+      - astro.config.mjs
+      - tsconfig.json
+      - package.json
+      - package-lock.json
+      - .github/workflows/deploy.yml
   workflow_dispatch:
 
 permissions:
